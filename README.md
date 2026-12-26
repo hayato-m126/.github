@@ -33,4 +33,7 @@ jobs:
 ## pre-commit の設定
 
 [dotfiles の `setup-lint`](https://github.com/hayato-m126/dotfiles/blob/main/HOME/.local/bin/setup-lint) が、呼び出し元のリポジトリ直下に共通設定へのシンボリックリンクを作成します。
-対象のパスに通常ファイルやディレクトリがあると処理が失敗します。導入前に [`.gitignore`](.gitignore) の対象パスを確認してください。
+同じ場所に `.gitignore` がなければ新規作成し、すでにあれば、まだ除外されていないリンクのパスだけを追記します。
+
+CI での変更は実行環境にだけ残ります。除外設定をリポジトリで共有するには、ローカルで `setup-lint` を実行し、`.gitignore` の変更をコミットしてください。
+リンクを作成する場所に通常ファイルやディレクトリがある場合は、上書きせずに処理を中止します。
