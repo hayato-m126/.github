@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  workflow_call:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+  workflow_dispatch:
+
+jobs:
+  pre-commit:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action != 'edited')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+
+      - name: Checkout dotfiles
+        uses: actions/checkout@v7
+        with:
+          repository: hayato-m126/dotfiles
+          path: dotfiles-tmp
+          sparse-checkout: |
+            /HOME/.editorconfig
+            /HOME/.config/cspell/
+            /HOME/.config/markdownlint/
+            /HOME/.config/pre-commit/
+            /HOME/.config/ruff/
+            /HOME/.config/yamllint/
+            /HOME/.local/bin/setup-lint
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Setup lint configuration from dotfiles
+        run: |
+          dotfiles_home="$GITHUB_WORKSPACE/dotfiles-tmp/HOME"
+          bash "$dotfiles_home/.local/bin/setup-lint" "$dotfiles_home"
+          config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+          mkdir -p "$config_home"
+          ln -sfnT "$dotfiles_home/.config/cspell" "$config_home/cspell"
+
+      - name: Run pre-commit
+        uses: pre-commit/action@v3.0.1
+
+  lint-pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
