@@ -37,3 +37,17 @@ jobs:
 
 CI での変更は実行環境にだけ残ります。除外設定をリポジトリで共有するには、ローカルで `setup-lint` を実行し、`.gitignore` の変更をコミットしてください。
 リンクを作成する場所に通常ファイルやディレクトリがある場合は、上書きせずに処理を中止します。
+
+### dotfiles 自身での使い方
+
+dotfiles では、呼び出し元のジョブに `use-local-dotfiles: true` を指定します。
+追加のチェックアウトと `setup-lint` を省き、PR 内の `.pre-commit-config.yaml`、`.markdownlint.yaml`、`HOME/.config/cspell/` を使って検査します。
+ほかのリポジトリではこの入力を省略できます（既定値は `false`）。
+
+```yaml
+jobs:
+  ci:
+    uses: hayato-m126/.github/.github/workflows/ci.yaml@main
+    with:
+      use-local-dotfiles: true
+```

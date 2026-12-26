@@ -2,6 +2,11 @@ name: CI
 
 on:
   workflow_call:
+    inputs:
+      use-local-dotfiles:
+        description: Use the caller's root lint configuration and dictionaries under HOME/.config/cspell
+        type: boolean
+        default: false
   pull_request:
     types: [opened, reopened, edited, synchronize]
   workflow_dispatch:
@@ -24,6 +29,7 @@ jobs:
         uses: actions/setup-node@v7
 
       - name: Checkout dotfiles
+        if: ${{ !inputs.use-local-dotfiles }}
         uses: actions/checkout@v7
         with:
           repository: hayato-m126/dotfiles
@@ -40,9 +46,17 @@ jobs:
           persist-credentials: false
 
       - name: Setup lint configuration from dotfiles
+        env:
+          USE_LOCAL_DOTFILES: ${{ inputs.use-local-dotfiles }}
         run: |
-          dotfiles_home="$GITHUB_WORKSPACE/dotfiles-tmp/HOME"
-          bash "$dotfiles_home/.local/bin/setup-lint" "$dotfiles_home"
+          if [[ "$USE_LOCAL_DOTFILES" == "true" ]]; then
+            dotfiles_home="$GITHUB_WORKSPACE/HOME"
+          else
+            dotfiles_home="$GITHUB_WORKSPACE/dotfiles-tmp/HOME"
+            bash "$dotfiles_home/.local/bin/setup-lint" "$dotfiles_home"
+          fi
+
+          test -f "$dotfiles_home/.config/cspell/cspell.json"
           config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
           mkdir -p "$config_home"
           ln -sfnT "$dotfiles_home/.config/cspell" "$config_home/cspell"
