@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       use-local-dotfiles:
-        description: Use the caller's root lint configuration and dictionaries under HOME/.config/cspell
+        description: Use the caller's root lint configuration and settings under HOME/.config/cspell and HOME/.config/ruff
         type: boolean
         default: false
   pull_request:
@@ -57,9 +57,11 @@ jobs:
           fi
 
           test -f "$dotfiles_home/.config/cspell/cspell.json"
+          test -f "$dotfiles_home/.config/ruff/ruff.toml"
           config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
           mkdir -p "$config_home"
           ln -sfnT "$dotfiles_home/.config/cspell" "$config_home/cspell"
+          ln -sfnT "$dotfiles_home/.config/ruff" "$config_home/ruff"
 
       - name: Run pre-commit
         uses: pre-commit/action@v3.0.1

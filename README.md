@@ -41,7 +41,7 @@ CI での変更は実行環境にだけ残ります。除外設定をリポジ�
 ### dotfiles 自身での使い方
 
 dotfiles では、呼び出し元のジョブに `use-local-dotfiles: true` を指定します。
-追加のチェックアウトと `setup-lint` を省き、PR 内の `.pre-commit-config.yaml`、`.markdownlint.yaml`、`HOME/.config/cspell/` を使って検査します。
+追加のチェックアウトと `setup-lint` を省き、PR 内の `.pre-commit-config.yaml`、`.markdownlint.yaml`、`HOME/.config/cspell/`、`HOME/.config/ruff/` を使って検査します。
 ほかのリポジトリではこの入力を省略できます（既定値は `false`）。
 
 ```yaml
